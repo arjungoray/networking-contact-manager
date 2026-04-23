@@ -10,6 +10,10 @@ import {
   ScrollView,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import {
+  ORBIT_ANALYTICS_EVENTS,
+  trackOrbitEvent,
+} from "@packages/analytics";
 import { api } from "@packages/backend/convex/_generated/api";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useRouter } from "expo-router";
@@ -54,6 +58,15 @@ export default function CreateNoteScreen() {
         content: noteContent,
         isSummary: isAdvancedSummarizationEnabled,
       });
+      trackOrbitEvent(ORBIT_ANALYTICS_EVENTS.CREATION_NOTE, {
+        surface: "native",
+        has_ai_summary: isAdvancedSummarizationEnabled,
+      });
+      if (isAdvancedSummarizationEnabled) {
+        trackOrbitEvent(ORBIT_ANALYTICS_EVENTS.AI_NOTE_SUMMARY_REQUESTED, {
+          surface: "native",
+        });
+      }
       router.replace("/");
     } catch (error) {
       Alert.alert("Failed to create note", String(error));

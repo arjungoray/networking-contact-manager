@@ -8,9 +8,22 @@
  * @module
  */
 
+import type * as auditLog from "../auditLog.js";
+import type * as contacts from "../contacts.js";
+import type * as dedupe from "../dedupe.js";
+import type * as interactions from "../interactions.js";
+import type * as lib_audit from "../lib/audit.js";
+import type * as lib_dedupeScoring from "../lib/dedupeScoring.js";
+import type * as lib_observability from "../lib/observability.js";
+import type * as lib_workspaceAccess from "../lib/workspaceAccess.js";
 import type * as notes from "../notes.js";
+import type * as onboarding from "../onboarding.js";
 import type * as openai from "../openai.js";
+import type * as reminders from "../reminders.js";
+import type * as seed_development from "../seed/development.js";
+import type * as tasks from "../tasks.js";
 import type * as utils from "../utils.js";
+import type * as workspaceBootstrap from "../workspaceBootstrap.js";
 
 import type {
   ApiFromModules,
@@ -19,9 +32,22 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auditLog: typeof auditLog;
+  contacts: typeof contacts;
+  dedupe: typeof dedupe;
+  interactions: typeof interactions;
+  "lib/audit": typeof lib_audit;
+  "lib/dedupeScoring": typeof lib_dedupeScoring;
+  "lib/observability": typeof lib_observability;
+  "lib/workspaceAccess": typeof lib_workspaceAccess;
   notes: typeof notes;
+  onboarding: typeof onboarding;
   openai: typeof openai;
+  reminders: typeof reminders;
+  "seed/development": typeof seed_development;
+  tasks: typeof tasks;
   utils: typeof utils;
+  workspaceBootstrap: typeof workspaceBootstrap;
 }>;
 
 /**

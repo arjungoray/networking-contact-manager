@@ -6,14 +6,6 @@ When working on Convex code, **always read `convex/_generated/ai/guidelines.md` 
 Convex agent skills for common tasks can be installed by running `npx convex ai-files install`.
 <!-- convex-ai-end -->
 
-## Linear Task Execution
+## Repository-wide instructions
 
-When working through backlog items or Linear-style issues one at a time, explicitly use the `$linear-task-implementer` skill.
-
-Prefer task sources in this order:
-
-1. A pasted Linear issue title and description
-2. A local export or copied issue markdown
-3. The repo backlog artifacts in [`../../tooling/linear/orbit-linear-summary.md`](../../tooling/linear/orbit-linear-summary.md), [`../../tooling/linear/orbit-linear-tasks.mjs`](../../tooling/linear/orbit-linear-tasks.mjs), and [`../../tooling/linear/orbit-linear-import.csv`](../../tooling/linear/orbit-linear-import.csv)
-
-Use the skill to take a single issue through codebase discovery, implementation, verification, and a concise progress update before moving to the next task.
+For general agent workflow and **Linear** (`pnpm linear`), see **[`AGENTS.md`](../../AGENTS.md)** at the monorepo root.
