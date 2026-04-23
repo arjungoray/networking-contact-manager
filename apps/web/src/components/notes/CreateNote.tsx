@@ -1,34 +1,80 @@
 "use client";
 
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { Plus, Sparkles } from "lucide-react";
+import {
+  ORBIT_ANALYTICS_EVENTS,
+  trackOrbitEvent,
+} from "@packages/analytics";
 import { api } from "@packages/backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
+
+type NoteKind = "freeform" | "meeting";
 
 export default function CreateNote() {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [isChecked, setIsChecked] = useState(false);
+  const [noteKind, setNoteKind] = useState<NoteKind>("freeform");
+  const [meetingAttendees, setMeetingAttendees] = useState("");
+  const [meetingAgenda, setMeetingAgenda] = useState("");
+  const [meetingDecisions, setMeetingDecisions] = useState("");
+  const [meetingFollowUps, setMeetingFollowUps] = useState("");
 
   const cancelButtonRef = useRef(null);
 
   const createNote = useMutation(api.notes.createNote);
   const openaiKeySet = useQuery(api.openai.openaiKeySet) ?? false;
+  const defaultWs = useQuery(api.onboarding.getDefaultWorkspace);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener("orbit:open-add-note", onOpen);
+    return () => window.removeEventListener("orbit:open-add-note", onOpen);
+  }, []);
 
   const createUserNote = async () => {
     if (!title.trim() || !content.trim()) return;
+
+    const meetingTemplate =
+      noteKind === "meeting"
+        ? {
+            attendees: meetingAttendees.trim() || undefined,
+            agenda: meetingAgenda.trim() || undefined,
+            decisions: meetingDecisions.trim() || undefined,
+            followUps: meetingFollowUps.trim() || undefined,
+          }
+        : undefined;
 
     await createNote({
       title,
       content,
       isSummary: isChecked,
+      workspaceId: defaultWs?.workspaceId,
+      noteKind,
+      meetingTemplate,
     });
+
+    trackOrbitEvent(ORBIT_ANALYTICS_EVENTS.CREATION_NOTE, {
+      surface: "web",
+      has_ai_summary: isChecked,
+    });
+    if (isChecked) {
+      trackOrbitEvent(ORBIT_ANALYTICS_EVENTS.AI_NOTE_SUMMARY_REQUESTED, {
+        surface: "web",
+      });
+    }
 
     setTitle("");
     setContent("");
     setIsChecked(false);
+    setNoteKind("freeform");
+    setMeetingAttendees("");
+    setMeetingAgenda("");
+    setMeetingDecisions("");
+    setMeetingFollowUps("");
     setOpen(false);
   };
 
@@ -118,12 +164,39 @@ export default function CreateNote() {
                           />
                         </div>
 
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setNoteKind("freeform")}
+                            className={`rounded-full px-4 py-2 font-montserrat text-xs font-medium ${
+                              noteKind === "freeform"
+                                ? "bg-ink text-white"
+                                : "border border-line text-ink/70"
+                            }`}
+                          >
+                            Freeform
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setNoteKind("meeting")}
+                            className={`rounded-full px-4 py-2 font-montserrat text-xs font-medium ${
+                              noteKind === "meeting"
+                                ? "bg-ink text-white"
+                                : "border border-line text-ink/70"
+                            }`}
+                          >
+                            Meeting template
+                          </button>
+                        </div>
+
                         <div>
                           <label
                             htmlFor="description"
                             className="font-montserrat text-xs uppercase tracking-[0.22em] text-ink/50"
                           >
-                            Note
+                            {noteKind === "meeting"
+                              ? "Discussion / narrative"
+                              : "Note"}
                           </label>
                           <textarea
                             id="description"
@@ -135,6 +208,53 @@ export default function CreateNote() {
                             onChange={(e) => setContent(e.target.value)}
                           />
                         </div>
+
+                        {noteKind === "meeting" ? (
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <label className="block font-montserrat text-xs uppercase tracking-[0.22em] text-ink/50 sm:col-span-2">
+                              Attendees
+                              <textarea
+                                rows={2}
+                                value={meetingAttendees}
+                                onChange={(e) => setMeetingAttendees(e.target.value)}
+                                className="mt-2 block w-full rounded-[20px] border border-line bg-white px-4 py-3 font-inter text-sm text-ink"
+                              />
+                            </label>
+                            <label className="block font-montserrat text-xs uppercase tracking-[0.22em] text-ink/50 sm:col-span-2">
+                              Agenda
+                              <textarea
+                                rows={3}
+                                value={meetingAgenda}
+                                onChange={(e) => setMeetingAgenda(e.target.value)}
+                                className="mt-2 block w-full rounded-[20px] border border-line bg-white px-4 py-3 font-inter text-sm text-ink"
+                              />
+                            </label>
+                            <label className="block font-montserrat text-xs uppercase tracking-[0.22em] text-ink/50 sm:col-span-2">
+                              Decisions
+                              <textarea
+                                rows={3}
+                                value={meetingDecisions}
+                                onChange={(e) => setMeetingDecisions(e.target.value)}
+                                className="mt-2 block w-full rounded-[20px] border border-line bg-white px-4 py-3 font-inter text-sm text-ink"
+                              />
+                            </label>
+                            <label className="block font-montserrat text-xs uppercase tracking-[0.22em] text-ink/50 sm:col-span-2">
+                              Follow-ups
+                              <textarea
+                                rows={3}
+                                value={meetingFollowUps}
+                                onChange={(e) => setMeetingFollowUps(e.target.value)}
+                                className="mt-2 block w-full rounded-[20px] border border-line bg-white px-4 py-3 font-inter text-sm text-ink"
+                              />
+                            </label>
+                          </div>
+                        ) : null}
+
+                        {defaultWs?.workspaceId ? (
+                          <p className="font-inter text-xs text-ink/50">
+                            New notes are filed in <strong>{defaultWs.workspaceName}</strong> when you have a default workspace.
+                          </p>
+                        ) : null}
 
                         <div className="rounded-[28px] border border-line bg-white px-5 py-5">
                           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

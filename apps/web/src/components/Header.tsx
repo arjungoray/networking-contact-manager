@@ -10,6 +10,7 @@ import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import Logo from "./common/Logo";
 import { UserNav } from "./common/UserNav";
+import { OrbitCommandPaletteButton } from "./command/OrbitCommandPalette";
 import { usePathname } from "next/navigation";
 
 export default function Header() {
@@ -25,6 +26,9 @@ export default function Header() {
       ]
     : [
         { name: "Home", href: "/" },
+        { name: "Today", href: "/today" },
+        { name: "Timeline", href: "/timeline" },
+        { name: "People", href: "/people" },
         { name: "Notes", href: "/notes" },
       ];
 
@@ -46,13 +50,14 @@ export default function Header() {
                     {item.name}
                   </Link>
                 ))}
+                <OrbitCommandPaletteButton />
               </div>
 
               <div className="hidden items-center gap-3 lg:flex">
                 {user ? (
                   <>
                     <Link
-                      href="/notes"
+                      href="/today"
                       className="rounded-full bg-ink px-5 py-3 font-montserrat text-sm font-medium text-white transition hover:bg-teal"
                     >
                       Open workspace
@@ -81,14 +86,17 @@ export default function Header() {
                 )}
               </div>
 
-              <DisclosureButton className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-white/80 text-ink lg:hidden">
-                <span className="sr-only">Toggle menu</span>
-                {open ? (
-                  <XMarkIcon className="h-6 w-6" aria-hidden="true" />
-                ) : (
-                  <Bars3Icon className="h-6 w-6" aria-hidden="true" />
-                )}
-              </DisclosureButton>
+              <div className="ml-auto flex items-center gap-2 lg:hidden">
+                <OrbitCommandPaletteButton />
+                <DisclosureButton className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-white/80 text-ink">
+                  <span className="sr-only">Toggle menu</span>
+                  {open ? (
+                    <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                  ) : (
+                    <Bars3Icon className="h-6 w-6" aria-hidden="true" />
+                  )}
+                </DisclosureButton>
+              </div>
             </div>
           </div>
 
@@ -107,9 +115,9 @@ export default function Header() {
 
               <div className="flex flex-col gap-3 pt-2">
                 {user ? (
-                  <DisclosureButton
+                    <DisclosureButton
                     as={Link}
-                    href="/notes"
+                    href="/today"
                     className="rounded-full bg-ink px-5 py-3 text-center font-montserrat text-sm font-medium text-white"
                   >
                     Open workspace

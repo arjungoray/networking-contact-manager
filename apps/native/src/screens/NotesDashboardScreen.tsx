@@ -1,10 +1,17 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useUser } from "@clerk/clerk-expo";
 import { api } from "@packages/backend/convex/_generated/api";
 import { type Doc } from "@packages/backend/convex/_generated/dataModel";
 import { useQuery } from "convex/react";
+import { orbitTheme } from "@packages/ui";
+import {
+  ORBIT_ANALYTICS_EVENTS,
+  searchQueryLengthBucket,
+  trackOrbitEvent,
+} from "@packages/analytics";
+import { withOrbitTestPrefix } from "@packages/testing";
 import { type Href, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -16,6 +23,18 @@ const NotesDashboardScreen = () => {
 
   const allNotes = useQuery(api.notes.getNotes);
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const q = search.trim();
+    if (q.length < 2) return;
+    const t = setTimeout(() => {
+      trackOrbitEvent(ORBIT_ANALYTICS_EVENTS.SEARCH_NOTES_FILTER, {
+        surface: "native",
+        query_length_bucket: searchQueryLengthBucket(q.length),
+      });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const finalNotes = useMemo(
     () =>
@@ -76,10 +95,11 @@ const NotesDashboardScreen = () => {
         keyExtractor={(item) => item._id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingHorizontal: 24,
-          paddingTop: 18,
-          paddingBottom: 170,
+          paddingHorizontal: orbitTheme.spacing.lg,
+          paddingTop: 14 + orbitTheme.spacing.xs,
+          paddingBottom: 220,
         }}
+        testID={withOrbitTestPrefix("notes-list")}
         ListHeaderComponent={
           <View>
             <View className="mb-6 flex-row items-center justify-between">
@@ -172,10 +192,10 @@ const NotesDashboardScreen = () => {
         }
       />
 
-      <View className="absolute bottom-8 left-0 right-0 px-6">
+      <View className="absolute bottom-8 left-0 right-0 gap-3 px-6">
         <TouchableOpacity
           onPress={() => {
-            router.push("/notes/new");
+            router.push("/capture" as Href);
           }}
           className="min-h-16 flex-row items-center justify-center rounded-[24px] bg-coral px-6"
           style={{
@@ -186,9 +206,20 @@ const NotesDashboardScreen = () => {
             elevation: 8,
           }}
         >
-          <Feather name="plus" size={18} color="#FFFFFF" />
+          <Feather name="zap" size={18} color="#FFFFFF" />
           <Text className="ml-3 font-medium text-[16px] text-white">
-            Create a new note
+            Quick capture
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            router.push("/notes/new");
+          }}
+          className="min-h-12 flex-row items-center justify-center rounded-[20px] border border-line bg-white px-6"
+        >
+          <Feather name="file-text" size={16} color="#112033" />
+          <Text className="ml-2 font-montserratMedium text-[14px] text-ink">
+            New note (full editor)
           </Text>
         </TouchableOpacity>
       </View>

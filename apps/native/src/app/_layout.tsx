@@ -1,10 +1,16 @@
 import "../../global.css";
+import { useEffect } from "react";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar, View } from "react-native";
+import { initOrbitAnalytics } from "@packages/analytics";
 import ConvexClientProvider from "../../ConvexClientProvider";
 
 export default function RootLayout() {
+  useEffect(() => {
+    initOrbitAnalytics({ debug: __DEV__ });
+  }, []);
+
   const [loaded] = useFonts({
     Bold: require("../assets/fonts/Inter-Bold.ttf"),
     SemiBold: require("../assets/fonts/Inter-SemiBold.ttf"),

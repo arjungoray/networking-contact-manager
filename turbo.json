@@ -12,6 +12,9 @@
       "persistent": true
     },
     "lint": {},
+    "test": {
+      "outputs": []
+    },
     "typecheck": {},
     "clean": {
       "cache": false

@@ -2,16 +2,16 @@
   "name": "convex-monorepo",
   "private": true,
   "scripts": {
+    "linear": "linear",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "linear:generate:orbit": "node tooling/scripts/generate-orbit-linear-import.mjs",
-    "linear:import:orbit": "node tooling/scripts/import-orbit-linear.mjs",
+    "test": "turbo run test",
     "clean": "turbo run clean && rm -rf node_modules",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\" --ignore-path .gitignore"
   },
   "devDependencies": {
-    "@linear/import": "^3.1.4",
+    "@schpet/linear-cli": "^2.0.0",
     "prettier": "3.8.3",
     "turbo": "2.9.6"
   },
