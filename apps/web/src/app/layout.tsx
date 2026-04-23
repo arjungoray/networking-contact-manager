@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ORBIT_CORE_VERSION } from "@orbit/core";
+import { ORBIT_UI_VERSION, orbitThemeStylesheet } from "@orbit/ui";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Inter, Montserrat, Lato } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -20,10 +22,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body
-        className={cn(inter.className, montserrat.className, lato.className)}
-      >
+    <html lang="en" data-orbit-core={ORBIT_CORE_VERSION} data-orbit-ui={ORBIT_UI_VERSION}>
+      <body className={cn(inter.className, montserrat.className, lato.className)}>
+        <style
+          // Orbit semantic tokens (light/dark via prefers-color-scheme or html[data-orbit-color-scheme])
+          dangerouslySetInnerHTML={{ __html: orbitThemeStylesheet() }}
+        />
         <ClerkProvider>
           <ConvexClientProvider>{children}</ConvexClientProvider>
         </ClerkProvider>

@@ -1,4 +1,5 @@
 import "../../global.css";
+import { ORBIT_CORE_VERSION } from "@orbit/core";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar, View } from "react-native";
@@ -21,7 +22,7 @@ export default function RootLayout() {
 
   return (
     <ConvexClientProvider>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }} testID={`orbit-core-${ORBIT_CORE_VERSION}`}>
         <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
         <Stack screenOptions={{ headerShown: false }} />
       </View>

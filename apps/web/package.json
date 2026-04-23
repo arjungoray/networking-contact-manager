@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@orbit/core": "workspace:*",
+    "@orbit/ui": "workspace:*",
     "@clerk/nextjs": "^7.2.3",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
