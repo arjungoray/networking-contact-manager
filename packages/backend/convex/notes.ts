@@ -1,37 +1,79 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import { type Auth } from "convex/server";
+import { type Auth, type UserIdentity } from "convex/server";
+import type { Doc } from "./_generated/dataModel";
+import type { QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { isNoteOwner, ownerKeys } from "./lib/auth";
+import { getOrCreatePersonalWorkspaceId, workspaceIdsForIdentity } from "./workspaces";
 
 export async function getUserId({ auth }: { auth: Auth }) {
   return (await auth.getUserIdentity())?.subject ?? null;
 }
 
-async function requireUserId({ auth }: { auth: Auth }) {
-  const userId = await getUserId({ auth });
-  if (userId) return userId;
-
-  throw new Error(
-    "Authenticated user was required, but no Clerk subject was found",
-  );
+async function requireIdentity({ auth }: { auth: Auth }) {
+  const identity = await auth.getUserIdentity();
+  if (!identity?.tokenIdentifier) {
+    throw new Error(
+      "Authenticated user was required, but no Clerk identity was found",
+    );
+  }
+  return identity;
 }
 
-// Get all notes for a specific user
+async function canAccessNoteRow(
+  ctx: QueryCtx,
+  identity: UserIdentity,
+  note: Doc<"notes">,
+) {
+  if (note.workspaceId !== undefined) {
+    const allowed = await workspaceIdsForIdentity(ctx, identity.tokenIdentifier);
+    return allowed.some((id) => id === note.workspaceId);
+  }
+  return isNoteOwner(identity, note.userId);
+}
+
 export const getNotes = query({
   args: {},
   handler: async (ctx) => {
-    const userId = await getUserId(ctx);
-    if (!userId) return [];
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity?.tokenIdentifier) return [];
 
-    return await ctx.db
-      .query("notes")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .order("desc")
-      .take(100);
+    const workspaceIds = await workspaceIdsForIdentity(
+      ctx,
+      identity.tokenIdentifier,
+    );
+    const byId = new Map<string, Doc<"notes">>();
+
+    for (const wid of workspaceIds) {
+      const chunk = await ctx.db
+        .query("notes")
+        .withIndex("by_workspaceId", (q) => q.eq("workspaceId", wid))
+        .order("desc")
+        .collect();
+      for (const row of chunk) {
+        byId.set(row._id, row);
+      }
+    }
+
+    for (const userId of ownerKeys(identity)) {
+      const legacy = await ctx.db
+        .query("notes")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .collect();
+      for (const row of legacy) {
+        if (row.workspaceId === undefined) {
+          byId.set(row._id, row);
+        }
+      }
+    }
+
+    return [...byId.values()]
+      .sort((a, b) => b._creationTime - a._creationTime)
+      .slice(0, 100);
   },
 });
 
-// Get note for a specific note
 export const getNote = query({
   args: {
     id: v.optional(v.string()),
@@ -43,17 +85,19 @@ export const getNote = query({
     const normalizedId = ctx.db.normalizeId("notes", id);
     if (!normalizedId) return null;
 
-    const userId = await getUserId(ctx);
-    if (!userId) return null;
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity?.tokenIdentifier) return null;
 
     const note = await ctx.db.get(normalizedId);
-    if (!note || note.userId !== userId) return null;
+    if (!note) return null;
+
+    const allowed = await canAccessNoteRow(ctx, identity, note);
+    if (!allowed) return null;
 
     return note;
   },
 });
 
-// Create a new note for a user
 export const createNote = mutation({
   args: {
     title: v.string(),
@@ -61,8 +105,14 @@ export const createNote = mutation({
     isSummary: v.boolean(),
   },
   handler: async (ctx, { title, content, isSummary }) => {
-    const userId = await requireUserId(ctx);
-    const noteId = await ctx.db.insert("notes", { userId, title, content });
+    const identity = await requireIdentity(ctx);
+    const workspaceId = await getOrCreatePersonalWorkspaceId(ctx);
+    const noteId = await ctx.db.insert("notes", {
+      userId: identity.tokenIdentifier,
+      workspaceId,
+      title,
+      content,
+    });
 
     if (isSummary) {
       await ctx.scheduler.runAfter(0, internal.openai.summary, {
@@ -81,13 +131,15 @@ export const deleteNote = mutation({
     noteId: v.id("notes"),
   },
   handler: async (ctx, { noteId }) => {
-    const userId = await requireUserId(ctx);
+    const identity = await requireIdentity(ctx);
     const note = await ctx.db.get(noteId);
 
     if (!note) throw new Error(`Note '${noteId}' could not be found`);
 
-    if (note.userId !== userId)
-      throw new Error(`User '${userId}' cannot delete note '${noteId}'`);
+    const allowed = await canAccessNoteRow(ctx, identity, note);
+    if (!allowed) {
+      throw new Error(`User cannot delete note '${noteId}'`);
+    }
 
     await ctx.db.delete(noteId);
   },

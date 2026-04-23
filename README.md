@@ -18,6 +18,8 @@ It currently uses:
 - `apps/web` - the Next.js web app
 - `apps/native` - the Expo native app
 - `packages/backend` - the Convex backend and generated API types
+- `packages/orbit-core`, `packages/orbit-ui`, `packages/orbit-platform`, `packages/orbit-test` - shared Orbit libraries (see [`docs/orbit-code-layout.md`](docs/orbit-code-layout.md))
+- For **AI / automation agents** (backlog, Linear, Convex): start at [`AGENTS.md`](AGENTS.md)
 
 ## Quick start
 
@@ -98,5 +100,5 @@ pnpm --filter @packages/backend add mypackage@latest
 ## Notes
 
 - The native app uses Expo Router route groups under `apps/native/src/app`
-- The web app protects note routes with `apps/web/src/proxy.ts`
+- The web app protects note routes with `apps/web/src/middleware.ts`
 - Convex enforces note ownership server-side in `packages/backend/convex/notes.ts`

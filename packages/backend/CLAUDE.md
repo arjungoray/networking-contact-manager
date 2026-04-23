@@ -5,3 +5,5 @@ When working on Convex code, **always read `convex/_generated/ai/guidelines.md` 
 
 Convex agent skills for common tasks can be installed by running `npx convex ai-files install`.
 <!-- convex-ai-end -->
+
+For **Orbit** and **Linear** (next issue: `pnpm linear:next` from the repo root, API env vars, workflow order), start at the repository root [`AGENTS.md`](../../AGENTS.md). Convex-specific rules remain in [`AGENTS.md`](AGENTS.md) here.

@@ -8,9 +8,11 @@
  * @module
  */
 
+import type * as lib_auth from "../lib/auth.js";
 import type * as notes from "../notes.js";
 import type * as openai from "../openai.js";
 import type * as utils from "../utils.js";
+import type * as workspaces from "../workspaces.js";
 
 import type {
   ApiFromModules,
@@ -19,9 +21,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "lib/auth": typeof lib_auth;
   notes: typeof notes;
   openai: typeof openai;
   utils: typeof utils;
+  workspaces: typeof workspaces;
 }>;
 
 /**

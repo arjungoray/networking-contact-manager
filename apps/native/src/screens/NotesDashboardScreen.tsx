@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { OrbitBadge } from "@orbit/ui";
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useUser } from "@clerk/clerk-expo";
@@ -108,6 +109,11 @@ const NotesDashboardScreen = () => {
                   </Text>
                 </View>
               )}
+            </View>
+
+            <View className="mb-4 flex-row flex-wrap gap-2">
+              <OrbitBadge variant="accent">Orbit UI</OrbitBadge>
+              <OrbitBadge variant="neutral">Shared tokens</OrbitBadge>
             </View>
 
             <View className="rounded-[32px] bg-ink px-6 py-6">

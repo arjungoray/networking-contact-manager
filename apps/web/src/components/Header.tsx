@@ -66,13 +66,13 @@ export default function Header() {
                 ) : (
                   <>
                     <Link
-                      href="/notes"
+                      href="/sign-in"
                       className="rounded-full border border-ink/15 px-5 py-3 font-montserrat text-sm font-medium text-ink transition hover:border-ink/35"
                     >
                       Sign in
                     </Link>
                     <Link
-                      href="/notes"
+                      href="/sign-up"
                       className="rounded-full bg-coral px-5 py-3 font-montserrat text-sm font-medium text-white transition hover:bg-teal"
                     >
                       Start taking notes
@@ -118,14 +118,14 @@ export default function Header() {
                   <>
                     <DisclosureButton
                       as={Link}
-                      href="/notes"
+                      href="/sign-in"
                       className="rounded-full border border-ink/15 px-5 py-3 text-center font-montserrat text-sm font-medium text-ink"
                     >
                       Sign in
                     </DisclosureButton>
                     <DisclosureButton
                       as={Link}
-                      href="/notes"
+                      href="/sign-up"
                       className="rounded-full bg-coral px-5 py-3 text-center font-montserrat text-sm font-medium text-white"
                     >
                       Start taking notes
