@@ -1,24 +1,19 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
-  StyleSheet,
   Text,
   View,
-  Image,
-  Dimensions,
   TouchableOpacity,
   TextInput,
-  Keyboard,
-  Animated,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from "react-native";
-import { RFValue } from "react-native-responsive-fontsize";
-import { AntDesign } from "@expo/vector-icons";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { Feather } from "@expo/vector-icons";
 import { api } from "@packages/backend/convex/_generated/api";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useRouter } from "expo-router";
-
-const { width } = Dimensions.get("window");
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CreateNoteScreen() {
   const router = useRouter();
@@ -30,48 +25,6 @@ export default function CreateNoteScreen() {
     useState(false);
   const [noteContent, setNoteContent] = useState("");
   const [noteTitle, setNoteTitle] = useState("");
-  const footerY = useRef(new Animated.Value(0)).current;
-
-  const toggleAdvancedSummarization = () => {
-    setIsAdvancedSummarizationEnabled(!isAdvancedSummarizationEnabled);
-  };
-
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      "keyboardDidShow",
-      () => {
-        // Slide down the footer
-        Animated.timing(footerY, {
-          toValue: 1,
-          duration: 300,
-          useNativeDriver: true,
-        }).start();
-      },
-    );
-    const keyboardDidHideListener = Keyboard.addListener(
-      "keyboardDidHide",
-      () => {
-        // Slide up the footer
-        Animated.timing(footerY, {
-          toValue: 0,
-          duration: 300,
-          useNativeDriver: true,
-        }).start();
-      },
-    );
-
-    // Clean up function
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
-  }, [footerY]);
-
-  // Calculate the position of the footer based on the Animated.Value
-  const footerTranslateY = footerY.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 100], // Adjust this range according to the height of your footer
-  });
 
   const createUserNote = async () => {
     if (!noteTitle.trim() || !noteContent.trim()) {
@@ -108,239 +61,130 @@ export default function CreateNoteScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Image
-          source={require("../assets/icons/logo2small.png")} // Replace with your logo image file
-          style={styles.logo}
-        />
-      </View>
-
-      <View style={styles.underHeaderContainer}>
-        <TouchableOpacity
-          onPress={() => {
-            router.back();
+    <SafeAreaView className="flex-1 bg-surface">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        className="flex-1"
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingHorizontal: 24,
+            paddingTop: 16,
+            paddingBottom: 140,
           }}
         >
-          <Image
-            style={styles.arrowBack}
-            source={require("../assets/icons/arrow-back.png")}
-          />
-        </TouchableOpacity>
-
-        <Text style={styles.title}>Create a New Note</Text>
-        <TouchableOpacity>
-          <Image
-            style={styles.arrowBack}
-            source={require("../assets/icons/saveIcon.png")}
-          />
-        </TouchableOpacity>
-      </View>
-
-      <KeyboardAwareScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
-      >
-        <View style={styles.inputContainer}>
-          <Text style={styles.inputLabel}>Title</Text>
-          <TextInput
-            value={noteTitle}
-            onChangeText={(val: string) => setNoteTitle(val)}
-            style={styles.inputField}
-            placeholder="Note Title"
-            placeholderTextColor="#A9A9A9"
-          />
-          <Text style={styles.inputLabel}>Content</Text>
-          <TextInput
-            value={noteContent}
-            onChangeText={(val: string) => setNoteContent(val)}
-            style={[styles.inputField, styles.inputFieldMulti]}
-            multiline
-            placeholder="Note Comments"
-            placeholderTextColor="#A9A9A9"
-          />
-        </View>
-        <Text
-          style={{ ...styles.inputLabel, paddingHorizontal: 27, marginTop: 10 }}
-        >
-          AI Features
-        </Text>
-
-        {/* Advanced Summarization Section */}
-        <View style={styles.advancedSummarizationContainer}>
-          <View style={styles.advancedSummarizationCheckboxContainer}>
+          <View className="mb-6 flex-row items-center justify-between">
             <TouchableOpacity
-              onPress={toggleAdvancedSummarization}
-              style={openaiKeySet ? styles.checkbox : styles.checkboxDisabled}
-              disabled={!openaiKeySet}
+              onPress={() => {
+                router.back();
+              }}
+              className="h-12 w-12 items-center justify-center rounded-2xl border border-line bg-white"
             >
-              {isAdvancedSummarizationEnabled && (
-                <AntDesign name="check" size={RFValue(12.5)} color="#0D87E1" />
-              )}
+              <Feather name="arrow-left" size={18} color="#112033" />
             </TouchableOpacity>
-            <Text style={styles.advancedSummarizationText}>
-              Advanced Summarization {openaiKeySet ? "" : " (Disabled)"}
+            <Text className="font-display text-[24px] text-ink">New note</Text>
+            <View className="h-12 w-12 rounded-2xl bg-transparent" />
+          </View>
+
+          <View className="rounded-[32px] bg-ink px-6 py-6">
+            <Text className="font-montserrat text-[13px] uppercase tracking-[2px] text-white/55">
+              Compose
+            </Text>
+            <Text className="mt-3 font-display text-[34px] leading-10 text-white">
+              Build a note worth keeping.
+            </Text>
+            <Text className="mt-3 font-montserrat text-[15px] leading-6 text-white/72">
+              Give it a clear title, add the raw thought, then decide whether you want AI summarization.
             </Text>
           </View>
-          <Text style={styles.advancedSummarizationSubtext}>
-            {openaiKeySet
-              ? "Check this box if you want to generate summaries using AI."
-              : "Please set OPENAI_API_KEY in your environment variables."}
-          </Text>
+
+          <View className="mt-6 rounded-[32px] border border-line bg-white px-5 py-5">
+            <Text className="font-montserratMedium text-[13px] uppercase tracking-[1.8px] text-ink/55">
+              Title
+            </Text>
+            <TextInput
+              value={noteTitle}
+              onChangeText={(val: string) => setNoteTitle(val)}
+              placeholder="Sprint review highlights"
+              placeholderTextColor="#7B8794"
+              className="mt-3 rounded-[24px] bg-surface px-5 py-4 font-display text-[24px] text-ink"
+            />
+
+            <Text className="mt-6 font-montserratMedium text-[13px] uppercase tracking-[1.8px] text-ink/55">
+              Content
+            </Text>
+            <TextInput
+              value={noteContent}
+              onChangeText={(val: string) => setNoteContent(val)}
+              placeholder="Write the full context, decisions, open questions, and next steps."
+              placeholderTextColor="#7B8794"
+              multiline
+              textAlignVertical="top"
+              className="mt-3 min-h-64 rounded-[28px] bg-surface px-5 py-5 font-montserrat text-[16px] leading-7 text-ink"
+            />
+          </View>
+
+          <View className="mt-6 rounded-[32px] border border-line bg-cream px-5 py-5">
+            <View className="flex-row items-start justify-between gap-4">
+              <View className="flex-1">
+                <Text className="font-display text-[24px] text-ink">AI summary</Text>
+                <Text className="mt-2 font-montserrat text-[14px] leading-6 text-ink/65">
+                  {openaiKeySet
+                    ? "Generate a concise summary alongside the original note."
+                    : "AI features are unavailable until OPENAI_API_KEY is configured."}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() =>
+                  setIsAdvancedSummarizationEnabled((current) => !current)
+                }
+                disabled={!openaiKeySet}
+                className={`h-8 w-14 rounded-full px-1 ${
+                  openaiKeySet
+                    ? isAdvancedSummarizationEnabled
+                      ? "bg-teal"
+                      : "bg-line"
+                    : "bg-line/70"
+                }`}
+              >
+                <View
+                  className={`mt-1 h-6 w-6 rounded-full bg-white ${
+                    isAdvancedSummarizationEnabled ? "ml-6" : "ml-0"
+                  }`}
+                />
+              </TouchableOpacity>
+            </View>
+
+            <View className="mt-5 rounded-[24px] bg-white px-4 py-4">
+              <Text className="font-montserrat text-[14px] leading-6 text-ink/70">
+                {isAdvancedSummarizationEnabled
+                  ? "The note will be saved with summary generation requested."
+                  : "The original note will be saved without AI summarization."}
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+
+        <View className="border-t border-line bg-surface px-6 pb-8 pt-4">
+          <TouchableOpacity
+            onPress={createUserNote}
+            className="min-h-16 flex-row items-center justify-center rounded-[24px] bg-coral px-6"
+            style={{
+              shadowColor: "#112033",
+              shadowOffset: { width: 0, height: 12 },
+              shadowOpacity: 0.16,
+              shadowRadius: 18,
+              elevation: 8,
+            }}
+          >
+            <Feather name="plus" size={18} color="#FFFFFF" />
+            <Text className="ml-3 font-medium text-[16px] text-white">
+              Create note
+            </Text>
+          </TouchableOpacity>
         </View>
-      </KeyboardAwareScrollView>
-      <Animated.View
-        style={[
-          styles.newNoteButtonContainer,
-          { transform: [{ translateY: footerTranslateY }] },
-        ]}
-      >
-        <TouchableOpacity onPress={createUserNote} style={styles.newNoteButton}>
-          <AntDesign name="plus-circle" size={20} color="#fff" />
-          <Text style={styles.newNoteButtonText}>Create a New Note</Text>
-        </TouchableOpacity>
-      </Animated.View>
-    </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  header: {
-    backgroundColor: "#0D87E1",
-    height: 67,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  logo: {
-    width: 46,
-    height: 46,
-    borderRadius: 20,
-    resizeMode: "contain",
-  },
-  underHeaderContainer: {
-    width: width,
-    height: 62,
-    backgroundColor: "#fff",
-    borderBottomWidth: 2,
-    borderBottomColor: "#D9D9D9",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-  },
-  arrowBack: {
-    width: 20,
-    height: 20,
-    resizeMode: "contain",
-  },
-  title: {
-    fontSize: RFValue(17.5),
-    fontFamily: "MMedium",
-    color: "#2D2D2D",
-  },
-  inputContainer: {
-    paddingHorizontal: 27,
-    marginTop: 43,
-  },
-  inputLabel: {
-    fontSize: RFValue(15),
-    fontFamily: "MMedium",
-    color: "#000",
-    marginBottom: 6,
-  },
-  inputField: {
-    backgroundColor: "#FFF",
-    marginBottom: 30,
-    fontSize: RFValue(15),
-    fontFamily: "MLight",
-    color: "#000",
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12.5,
-    borderWidth: 1,
-    borderColor: "#D9D9D9",
-  },
-  inputFieldMulti: {
-    minHeight: 228,
-    textAlignVertical: "top",
-    paddingTop: 10,
-  },
-  advancedSummarizationContainer: {
-    paddingHorizontal: 27,
-    marginTop: 10,
-  },
-  advancedSummarizationCheckboxContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  checkbox: {
-    width: RFValue(17.5),
-    height: RFValue(17.5),
-    borderRadius: RFValue(5),
-    borderWidth: 1,
-    borderColor: "#0D87E1",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: RFValue(10),
-    backgroundColor: "#F9F5FF",
-  },
-  checkboxDisabled: {
-    width: RFValue(17.5),
-    height: RFValue(17.5),
-    borderRadius: RFValue(5),
-    borderWidth: 1,
-    borderColor: "#D9D9D9",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: RFValue(10),
-    backgroundColor: "#F9F5FF",
-  },
-  advancedSummarizationText: {
-    fontSize: RFValue(15),
-    fontFamily: "MLight",
-    color: "#000",
-  },
-  advancedSummarizationSubtext: {
-    fontSize: RFValue(12.5),
-    fontFamily: "MRegular",
-    color: "#A9A9A9",
-    paddingHorizontal: 30,
-  },
-  newNoteButton: {
-    flexDirection: "row",
-    backgroundColor: "#0D87E1",
-    borderRadius: 7,
-    width: width / 1.6,
-    alignSelf: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 44,
-    position: "absolute",
-    bottom: 35,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.27,
-    shadowRadius: 4.65,
-    elevation: 6,
-  },
-  newNoteButtonText: {
-    color: "white",
-    fontSize: RFValue(15),
-    fontFamily: "MMedium",
-    marginLeft: 10,
-  },
-  newNoteButtonContainer: {
-    position: "absolute",
-    bottom: 0,
-    alignSelf: "center",
-    // ... other styles you need
-  },
-});

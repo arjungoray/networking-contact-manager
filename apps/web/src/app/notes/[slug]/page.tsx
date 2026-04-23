@@ -8,8 +8,9 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+
   return (
-    <main className="bg-[#F5F7FE] h-screen">
+    <main className="min-h-screen pb-16">
       <Header />
       <NoteDetails noteId={slug as Id<"notes">} />
     </main>

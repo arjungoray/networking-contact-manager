@@ -2,8 +2,7 @@
 
 import { Fragment, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import Image from "next/image";
-import Checkbox from "./Checkbox";
+import { Plus, Sparkles } from "lucide-react";
 import { api } from "@packages/backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 
@@ -11,40 +10,45 @@ export default function CreateNote() {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [isChecked, setIsChecked] = useState<boolean>(false);
+  const [isChecked, setIsChecked] = useState(false);
 
   const cancelButtonRef = useRef(null);
 
   const createNote = useMutation(api.notes.createNote);
-  const openaiKeySet = useQuery(api.openai.openaiKeySet) ?? true;
+  const openaiKeySet = useQuery(api.openai.openaiKeySet) ?? false;
 
   const createUserNote = async () => {
+    if (!title.trim() || !content.trim()) return;
+
     await createNote({
       title,
       content,
       isSummary: isChecked,
     });
+
+    setTitle("");
+    setContent("");
+    setIsChecked(false);
     setOpen(false);
   };
 
   return (
     <>
-      <div className="flex justify-center items-center">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-montserrat text-xs uppercase tracking-[0.22em] text-ink/48">
+            Create
+          </p>
+          <h2 className="mt-2 font-montserrat text-3xl font-semibold tracking-[-0.05em] text-ink">
+            Start a sharper note
+          </h2>
+        </div>
         <button
           onClick={() => setOpen(true)}
-          className="button text-[#EBECEF] flex gap-4 justify-center items-center text-center px-8 sm:px-16 py-2"
+          className="inline-flex items-center justify-center gap-3 rounded-full bg-coral px-6 py-4 font-montserrat text-sm font-medium text-white transition hover:bg-teal"
         >
-          <Image
-            src={"/images/Add.png"}
-            width={40}
-            height={40}
-            alt="search"
-            className="float-right sm:w-[40px] sm:h-[40px] w-6 h-6"
-          />
-          <span className="text-[17px] sm:text-3xl not-italic font-medium leading-[79%] tracking-[-0.75px]">
-            {" "}
-            New Note
-          </span>
+          <Plus className="h-4 w-4" />
+          New note
         </button>
       </div>
 
@@ -64,11 +68,11 @@ export default function CreateNote() {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+            <div className="fixed inset-0 bg-[rgba(17,32,51,0.45)] transition-opacity" />
           </Transition.Child>
 
-          <form className="fixed inset-0 z-10 w-screen overflow-y-auto">
-            <div className="flex min-h-full items-end justify-center p-2 text-center sm:items-center sm:p-0">
+          <div className="fixed inset-0 z-10 overflow-y-auto p-4">
+            <div className="flex min-h-full items-center justify-center">
               <Transition.Child
                 as={Fragment}
                 enter="ease-out duration-300"
@@ -78,83 +82,119 @@ export default function CreateNote() {
                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
-                <Dialog.Panel className="relative transform overflow-hidden rounded-[10px] bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-[719px]">
-                  <div className="bg-white px-4 pb-4 pt-5 sm:p-8 sm:pb-4">
-                    <>
-                      <div className="mt-3  sm:mt-0 text-left">
-                        <Dialog.Title
-                          as="h3"
-                          className="text-black text-center text-xl sm:text-left sm:text-[35px] pb-6 sm:pb-8 not-italic font-semibold leading-[90.3%] tracking-[-0.875px]"
-                        >
-                          Create New Note
-                        </Dialog.Title>
-                        <div className="mt-2 space-y-3">
-                          <div className="pb-2">
-                            <label
-                              htmlFor="title"
-                              className=" text-black text-[17px] sm:text-2xl not-italic font-medium leading-[90.3%] tracking-[-0.6px]"
-                            >
-                              Title
-                            </label>
-                            <div className="mt-2">
-                              <input
-                                id="title"
-                                name="title"
-                                type="text"
-                                placeholder="Note Title"
-                                autoComplete="title"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                className="border shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] rounded-lg border-solid border-[#D0D5DD] bg-white w-full py-2.5 px-[14px] text-black text-[17px] not-italic font-light leading-[90.3%] tracking-[-0.425px] sm:text-2xl"
-                              />
-                            </div>
-                          </div>
+                <Dialog.Panel className="w-full max-w-3xl overflow-hidden rounded-[36px] border border-white/60 bg-[#fff8ef] shadow-[0_30px_90px_rgba(17,32,51,0.16)]">
+                  <div className="grid gap-0 lg:grid-cols-[0.9fr_1.1fr]">
+                    <div className="bg-ink px-7 py-8 text-white">
+                      <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 font-montserrat text-xs uppercase tracking-[0.22em] text-white/70">
+                        <Sparkles className="h-4 w-4" />
+                        Compose
+                      </div>
+                      <Dialog.Title className="mt-5 font-montserrat text-4xl font-semibold tracking-[-0.05em]">
+                        Create a note with better structure.
+                      </Dialog.Title>
+                      <p className="mt-5 font-inter text-base leading-8 text-white/72">
+                        Capture the full thought, then optionally generate a summary if your backend has AI configured.
+                      </p>
+                    </div>
 
-                          <div className="">
-                            <label
-                              htmlFor="description"
-                              className=" text-black text-[17px] sm:text-2xl not-italic font-medium leading-[90.3%] tracking-[-0.6px]"
-                            >
-                              The Note
-                            </label>
-                            <div className="mt-2 pb-[18px]">
-                              <textarea
-                                id="description"
-                                name="description"
-                                rows={8}
-                                placeholder="Start your note "
-                                className="block w-full rounded-md border-0 py-1.5  border-[#D0D5DD] text-2xl shadow-xs ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600  sm:leading-6 text-black text-[17px] not-italic font-light leading-[90.3%] tracking-[-0.425px] sm:text-2xl"
-                                value={content}
-                                onChange={(e) => setContent(e.target.value)}
-                              />
-                            </div>
-                            <p className="text-black text-[17px] sm:text-2xl not-italic font-medium leading-[90.3%] tracking-[-0.6px]">
-                              AI Features
-                            </p>
-                          </div>
-
-                          <Checkbox
-                            openaiKeySet={openaiKeySet}
-                            isChecked={isChecked}
-                            checkHandler={() => setIsChecked(!isChecked)}
+                    <div className="px-6 py-7 sm:px-8">
+                      <div className="space-y-5">
+                        <div>
+                          <label
+                            htmlFor="title"
+                            className="font-montserrat text-xs uppercase tracking-[0.22em] text-ink/50"
+                          >
+                            Title
+                          </label>
+                          <input
+                            id="title"
+                            name="title"
+                            type="text"
+                            placeholder="Decision memo highlights"
+                            autoComplete="off"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            className="mt-3 w-full rounded-[24px] border border-line bg-white px-5 py-4 font-montserrat text-2xl font-semibold tracking-[-0.04em] text-ink outline-none transition focus:border-ink/35"
                           />
                         </div>
+
+                        <div>
+                          <label
+                            htmlFor="description"
+                            className="font-montserrat text-xs uppercase tracking-[0.22em] text-ink/50"
+                          >
+                            Note
+                          </label>
+                          <textarea
+                            id="description"
+                            name="description"
+                            rows={8}
+                            placeholder="Write the full context, reasoning, and next steps."
+                            className="mt-3 block w-full rounded-[28px] border border-line bg-white px-5 py-4 font-inter text-base leading-8 text-ink outline-none transition focus:border-ink/35"
+                            value={content}
+                            onChange={(e) => setContent(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="rounded-[28px] border border-line bg-white px-5 py-5">
+                          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                              <p className="font-montserrat text-lg font-semibold text-ink">
+                                AI summary
+                              </p>
+                              <p className="mt-2 max-w-md font-inter text-sm leading-7 text-ink/65">
+                                {openaiKeySet
+                                  ? "Generate an AI summary alongside the original note."
+                                  : "OPENAI_API_KEY is not configured, so summary generation is disabled."}
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setIsChecked((current) => !current)}
+                              disabled={!openaiKeySet}
+                              className={`inline-flex h-9 w-16 rounded-full p-1 transition ${
+                                openaiKeySet
+                                  ? isChecked
+                                    ? "bg-teal"
+                                    : "bg-line"
+                                  : "cursor-not-allowed bg-line/70"
+                              }`}
+                            >
+                              <span
+                                className={`h-7 w-7 rounded-full bg-white transition ${
+                                  isChecked ? "translate-x-7" : "translate-x-0"
+                                }`}
+                              />
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </>
-                  </div>
-                  <div className=" px-4 py-3 mb-5 flex justify-center items-center">
-                    <button
-                      type="button"
-                      className="button text-white text-center text-[17px] sm:text-2xl not-italic font-semibold leading-[90.3%] tracking-[-0.6px] px-[70px] py-2"
-                      onClick={createUserNote}
-                    >
-                      Create
-                    </button>
+
+                      <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-end">
+                        <button
+                          type="button"
+                          className="rounded-full border border-ink/12 px-5 py-3 font-montserrat text-sm font-medium text-ink"
+                          onClick={() => setOpen(false)}
+                          ref={cancelButtonRef}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          className="rounded-full bg-coral px-5 py-3 font-montserrat text-sm font-medium text-white transition hover:bg-teal disabled:cursor-not-allowed disabled:bg-line"
+                          onClick={createUserNote}
+                          disabled={!title.trim() || !content.trim()}
+                        >
+                          Create note
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </Dialog.Panel>
               </Transition.Child>
             </div>
-          </form>
+          </div>
         </Dialog>
       </Transition.Root>
     </>

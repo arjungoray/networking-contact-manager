@@ -12,139 +12,127 @@ import Logo from "./common/Logo";
 import { UserNav } from "./common/UserNav";
 import { usePathname } from "next/navigation";
 
-type NavigationItem = {
-  name: string;
-  href: string;
-  current: boolean;
-};
-
-const navigation: NavigationItem[] = [
-  { name: "Benefits", href: "#Benefits", current: true },
-  { name: "Reviews", href: "#reviews", current: false },
-];
-
 export default function Header() {
   const { user } = useUser();
   const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  const navigation = isHome
+    ? [
+        { name: "Overview", href: "#overview" },
+        { name: "Workflow", href: "#workflow" },
+        { name: "Proof", href: "#proof" },
+      ]
+    : [
+        { name: "Home", href: "/" },
+        { name: "Notes", href: "/notes" },
+      ];
 
   return (
-    <Disclosure as="nav" className=" ">
+    <Disclosure as="nav" className="sticky top-0 z-50 border-b border-white/40 bg-transparent">
       {({ open }) => (
         <>
-          <div className="flex items-center bg-white h-16 sm:h-20">
-            <div className="container px-2 sm:px-0">
-              <div className="relative flex h-16 items-center justify-between">
-                <div className="flex sm:hidden shrink-0 items-center">
-                  <Logo isMobile={true} />
-                </div>
-                <div className="sm:flex hidden shrink-0 items-center">
-                  <Logo />
-                </div>
-                {pathname === "/" && (
-                  <div className="flex flex-1 items-center justify-center ">
-                    <div className="hidden sm:ml-6 sm:block">
-                      <ul className="flex space-x-28">
-                        {navigation.map((item) => (
-                          <li key={item.name}>
-                            <Link
-                              href={item.href}
-                              className="text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal]"
-                              aria-current={item.current ? "page" : undefined}
-                            >
-                              {item.name}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                )}
+          <div className="container py-4">
+            <div className="glass-panel flex min-h-18 items-center justify-between rounded-full border border-white/60 px-4 py-3 shadow-[0_14px_40px_rgba(17,32,51,0.08)] sm:px-6">
+              <Logo />
+
+              <div className="hidden items-center gap-8 lg:flex">
+                {navigation.map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className="font-montserrat text-sm uppercase tracking-[0.24em] text-ink/62 transition hover:text-ink"
+                  >
+                    {item.name}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="hidden items-center gap-3 lg:flex">
                 {user ? (
-                  <div className="hidden sm:flex absolute inset-y-0 right-0 gap-6 items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-                    <Link href="/notes">
-                      <button
-                        type="button"
-                        className=" text-white text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-[22px] py-[11px] button"
-                      >
-                        See your Notes
-                      </button>
-                    </Link>
-                    <UserNav
-                      image={user?.imageUrl}
-                      name={user?.fullName ?? "Account"}
-                      email={user?.primaryEmailAddress?.emailAddress ?? ""}
-                    />
-                  </div>
-                ) : (
-                  <div className="hidden sm:flex absolute inset-y-0 right-0 gap-6 items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
+                  <>
                     <Link
                       href="/notes"
-                      className="border rounded-lg border-solid border-[#2D2D2D] text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-[22px] py-2.5"
+                      className="rounded-full bg-ink px-5 py-3 font-montserrat text-sm font-medium text-white transition hover:bg-teal"
+                    >
+                      Open workspace
+                    </Link>
+                    <UserNav
+                      image={user.imageUrl}
+                      name={user.fullName ?? "Account"}
+                      email={user.primaryEmailAddress?.emailAddress ?? ""}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/notes"
+                      className="rounded-full border border-ink/15 px-5 py-3 font-montserrat text-sm font-medium text-ink transition hover:border-ink/35"
                     >
                       Sign in
                     </Link>
                     <Link
                       href="/notes"
-                      className=" text-white text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-[22px] py-[11px] button"
+                      className="rounded-full bg-coral px-5 py-3 font-montserrat text-sm font-medium text-white transition hover:bg-teal"
                     >
-                      Get Started
+                      Start taking notes
                     </Link>
-                  </div>
+                  </>
                 )}
-                <div className="block sm:hidden">
-                  {/* Mobile menu button*/}
-                  <DisclosureButton className="relative inline-flex  items-center justify-center rounded-md p-2 text-gray-400 focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-white">
-                    <span className="absolute -inset-0.5" />
-                    <span className="sr-only">Open main menu</span>
-                    {open ? (
-                      <XMarkIcon className="block h-6 w-6" aria-hidden="true" />
-                    ) : (
-                      <Bars3Icon className="block h-6 w-6" aria-hidden="true" />
-                    )}
-                  </DisclosureButton>
-                </div>
               </div>
+
+              <DisclosureButton className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-white/80 text-ink lg:hidden">
+                <span className="sr-only">Toggle menu</span>
+                {open ? (
+                  <XMarkIcon className="h-6 w-6" aria-hidden="true" />
+                ) : (
+                  <Bars3Icon className="h-6 w-6" aria-hidden="true" />
+                )}
+              </DisclosureButton>
             </div>
           </div>
 
-          <DisclosurePanel className="sm:hidden">
-            <div className="space-y-1 px-2 pb-3 pt-2 flex flex-col gap-3 items-start">
+          <DisclosurePanel className="container pb-4 lg:hidden">
+            <div className="glass-panel space-y-4 rounded-[28px] border border-white/60 px-5 py-5 shadow-[0_14px_40px_rgba(17,32,51,0.08)]">
               {navigation.map((item) => (
                 <DisclosureButton
                   key={item.name}
                   as={Link}
                   href={item.href}
-                  className="text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal]"
-                  aria-current={item.current ? "page" : undefined}
+                  className="block font-montserrat text-sm uppercase tracking-[0.24em] text-ink/70"
                 >
                   {item.name}
                 </DisclosureButton>
               ))}
-              {user ? (
-                <div className="flex gap-6 items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-                  <Link
+
+              <div className="flex flex-col gap-3 pt-2">
+                {user ? (
+                  <DisclosureButton
+                    as={Link}
                     href="/notes"
-                    className="text-white text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-5 py-1.5 button"
+                    className="rounded-full bg-ink px-5 py-3 text-center font-montserrat text-sm font-medium text-white"
                   >
-                    See your Notes
-                  </Link>
-                </div>
-              ) : (
-                <div className="flex gap-6 items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-                  <Link
-                    href="/notes"
-                    className="border rounded-lg border-solid border-[#2D2D2D] text-[#2D2D2D] text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-5 py-[5px]"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/notes"
-                    className=" text-white text-center text-xl not-italic font-normal leading-[normal] font-montserrat px-5 py-1.5 button"
-                  >
-                    Get Started
-                  </Link>
-                </div>
-              )}
+                    Open workspace
+                  </DisclosureButton>
+                ) : (
+                  <>
+                    <DisclosureButton
+                      as={Link}
+                      href="/notes"
+                      className="rounded-full border border-ink/15 px-5 py-3 text-center font-montserrat text-sm font-medium text-ink"
+                    >
+                      Sign in
+                    </DisclosureButton>
+                    <DisclosureButton
+                      as={Link}
+                      href="/notes"
+                      className="rounded-full bg-coral px-5 py-3 text-center font-montserrat text-sm font-medium text-white"
+                    >
+                      Start taking notes
+                    </DisclosureButton>
+                  </>
+                )}
+              </div>
             </div>
           </DisclosurePanel>
         </>

@@ -1,8 +1,7 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import { ClerkProvider, useAuth } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
-import { ConvexReactClient } from "convex/react";
-import { ConvexProviderWithClerk } from "convex/react-clerk";
+import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react";
 
 const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL;
 const clerkPublishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -19,6 +18,42 @@ if (!clerkPublishableKey)
 
 const convex = new ConvexReactClient(convexUrl);
 
+function useConvexClerkAuth() {
+  const { getToken, isLoaded, isSignedIn, orgId, orgRole } = useAuth();
+  const getTokenRef = useRef(getToken);
+
+  getTokenRef.current = getToken;
+
+  const fetchAccessToken = useCallback(
+    async ({ forceRefreshToken }: { forceRefreshToken: boolean }) => {
+      const skipCache = forceRefreshToken;
+
+      try {
+        const integrationToken = await getTokenRef.current({ skipCache });
+        if (integrationToken) return integrationToken;
+
+        return await getTokenRef.current({
+          template: "convex",
+          skipCache,
+        });
+      } catch (error) {
+        console.warn("Failed to fetch Clerk token for Convex", error);
+        return null;
+      }
+    },
+    [orgId, orgRole],
+  );
+
+  return useMemo(
+    () => ({
+      isLoading: !isLoaded,
+      isAuthenticated: isSignedIn ?? false,
+      fetchAccessToken,
+    }),
+    [fetchAccessToken, isLoaded, isSignedIn],
+  );
+}
+
 export default function ConvexClientProvider({
   children,
 }: {
@@ -26,9 +61,9 @@ export default function ConvexClientProvider({
 }) {
   return (
     <ClerkProvider publishableKey={clerkPublishableKey} tokenCache={tokenCache}>
-      <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
+      <ConvexProviderWithAuth client={convex} useAuth={useConvexClerkAuth}>
         {children}
-      </ConvexProviderWithClerk>
+      </ConvexProviderWithAuth>
     </ClerkProvider>
   );
 }

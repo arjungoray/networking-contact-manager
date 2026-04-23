@@ -2,18 +2,9 @@ import React, { useState } from "react";
 import { api } from "@packages/backend/convex/_generated/api";
 import { useQuery } from "convex/react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import {
-  StyleSheet,
-  Text,
-  View,
-  Image,
-  Dimensions,
-  TouchableOpacity,
-  ScrollView,
-} from "react-native";
-import { RFValue } from "react-native-responsive-fontsize";
-
-const { width } = Dimensions.get("window");
+import { Text, View, TouchableOpacity, ScrollView } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function InsideNoteScreen() {
   const router = useRouter();
@@ -31,193 +22,86 @@ export default function InsideNoteScreen() {
         : "No summary available";
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Image
-          source={require("../assets/icons/logo2small.png")}
-          style={styles.logo}
-        />
-      </View>
-
-      <View style={styles.underHeaderContainer}>
-        <TouchableOpacity
-          onPress={() => {
-            router.back();
-          }}
-        >
-          <Image
-            style={styles.arrowBack}
-            source={require("../assets/icons/arrow-back.png")}
-          />
-        </TouchableOpacity>
-
-        <Text style={styles.title}>{note?.title ?? "Note"}</Text>
-        <TouchableOpacity></TouchableOpacity>
-      </View>
-
+    <SafeAreaView className="flex-1 bg-surface">
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{
+          paddingHorizontal: 24,
+          paddingTop: 16,
+          paddingBottom: 36,
+        }}
       >
-        <View style={styles.contentContainer}>
-          <Text style={styles.contentDescription}>{noteContentText}</Text>
+        <View className="mb-6 flex-row items-center justify-between">
+          <TouchableOpacity
+            onPress={() => {
+              router.back();
+            }}
+            className="h-12 w-12 items-center justify-center rounded-2xl border border-line bg-white"
+          >
+            <Feather name="arrow-left" size={18} color="#112033" />
+          </TouchableOpacity>
+          <View className="flex-1 px-4">
+            <Text className="text-center font-montserrat text-[12px] uppercase tracking-[1.8px] text-ink/50">
+              Note detail
+            </Text>
+            <Text
+              className="mt-1 text-center font-display text-[22px] text-ink"
+              numberOfLines={1}
+            >
+              {note?.title ?? "Loading note"}
+            </Text>
+          </View>
+          <View className="h-12 w-12 rounded-2xl bg-transparent" />
+        </View>
+
+        <View className="rounded-[32px] bg-ink px-6 py-6">
+          <Text className="font-display text-[32px] leading-9 text-white">
+            {note?.title ?? "Loading..."}
+          </Text>
+          <Text className="mt-3 font-montserrat text-[15px] leading-6 text-white/72">
+            Switch between the original note and its generated summary without leaving the page.
+          </Text>
+          <View className="mt-6 flex-row rounded-[22px] bg-white/10 p-1">
+            <TouchableOpacity
+              className={`flex-1 rounded-[18px] px-4 py-3 ${
+                activeTab === "original" ? "bg-white" : "bg-transparent"
+              }`}
+              onPress={() => setActiveTab("original")}
+            >
+              <Text
+                className={`text-center font-medium text-[14px] ${
+                  activeTab === "original" ? "text-ink" : "text-white/70"
+                }`}
+              >
+                Original
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className={`flex-1 rounded-[18px] px-4 py-3 ${
+                activeTab === "summary" ? "bg-white" : "bg-transparent"
+              }`}
+              onPress={() => setActiveTab("summary")}
+            >
+              <Text
+                className={`text-center font-medium text-[14px] ${
+                  activeTab === "summary" ? "text-ink" : "text-white/70"
+                }`}
+              >
+                Summary
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View className="mt-6 rounded-[32px] border border-line bg-white px-5 py-5">
+          <Text className="font-montserrat text-[13px] uppercase tracking-[1.8px] text-ink/50">
+            {activeTab === "original" ? "Full note" : "AI summary"}
+          </Text>
+          <Text className="mt-4 font-montserrat text-[16px] leading-8 text-ink/85">
+            {noteContentText}
+          </Text>
         </View>
       </ScrollView>
-
-      {/* Sticky footer */}
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={[
-            styles.footerTab,
-            activeTab === "original" && styles.activeTab,
-          ]}
-          onPress={() => setActiveTab("original")}
-        >
-          <Image
-            source={require("../assets/icons/OrignalIcon.png")} // Replace with your original icon image file
-            style={[
-              styles.footerIcon,
-              activeTab === "original"
-                ? styles.activeIcon
-                : styles.inactiveIcon,
-            ]}
-          />
-          <Text
-            style={[
-              styles.footerText,
-              activeTab === "original"
-                ? styles.activeTabText
-                : styles.inactiveTabText,
-            ]}
-          >
-            Original
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.footerTab,
-            activeTab === "summary" && styles.activeTab,
-          ]}
-          onPress={() => setActiveTab("summary")}
-        >
-          <Image
-            source={require("../assets/icons/summaryIcon.png")} // Replace with your summary icon image file
-            style={[
-              styles.footerIcon,
-              activeTab === "summary" ? styles.activeIcon : styles.inactiveIcon,
-            ]}
-          />
-          <Text
-            style={[
-              styles.footerText,
-              activeTab === "summary"
-                ? styles.activeTabText
-                : styles.inactiveTabText,
-            ]}
-          >
-            Summary
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F5F7FE",
-  },
-  header: {
-    backgroundColor: "#0D87E1",
-    height: 67,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  logo: {
-    width: 46,
-    height: 46,
-    borderRadius: 20,
-    resizeMode: "contain",
-  },
-  underHeaderContainer: {
-    width: width,
-    height: 62,
-    backgroundColor: "#fff",
-    borderBottomWidth: 2,
-    borderBottomColor: "#D9D9D9",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-  },
-  arrowBack: {
-    width: 20,
-    height: 20,
-    resizeMode: "contain",
-  },
-  title: {
-    fontSize: RFValue(17.5),
-    fontFamily: "MMedium",
-    color: "#2D2D2D",
-  },
-  contentContainer: {
-    // Add styles for contentContainer if needed
-  },
-  contentTitle: {
-    fontSize: RFValue(17.5),
-    fontFamily: "MMedium",
-    color: "#000",
-    textAlign: "center",
-    marginTop: 28,
-  },
-  contentDescription: {
-    fontSize: RFValue(17.5),
-    fontFamily: "MRegular",
-    alignSelf: "center",
-    textAlign: "justify",
-    paddingLeft: 29,
-    paddingRight: 21,
-    marginTop: 30,
-  },
-  footer: {
-    flexDirection: "row",
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "#fff",
-    borderTopWidth: 1,
-    borderTopColor: "#D9D9D9",
-  },
-  footerTab: {
-    flex: 1,
-    padding: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  footerIcon: {
-    width: 25,
-    height: 25,
-    resizeMode: "contain",
-  },
-  activeTab: {
-    backgroundColor: "#0D87E1",
-  },
-  activeIcon: {
-    tintColor: "#fff",
-  },
-  inactiveIcon: {
-    tintColor: "#000",
-  },
-  footerText: {
-    fontSize: RFValue(12.5),
-    fontFamily: "MRegular",
-  },
-  activeTabText: {
-    color: "#fff",
-  },
-  inactiveTabText: {
-    color: "#000",
-  },
-});

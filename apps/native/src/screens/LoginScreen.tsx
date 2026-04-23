@@ -1,9 +1,9 @@
 import React from "react";
-import { StyleSheet, View, Text, TouchableOpacity, Image } from "react-native";
+import { View, Text, TouchableOpacity, Image } from "react-native";
 import { useSSO } from "@clerk/clerk-expo";
-import { RFValue } from "react-native-responsive-fontsize";
 import { AntDesign } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type OAuthStrategy = "oauth_google" | "oauth_apple";
 
@@ -20,177 +20,98 @@ const LoginScreen = () => {
       router.replace("/");
     } catch (err) {
       const message = String(err);
-      if (message.includes("already signed in")) {
-        return;
-      }
+      if (message.includes("already signed in")) return;
 
       console.error("OAuth error", err);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Image
-          source={require("../assets/icons/logo.png")} // Ensure the correct path to your logo image file
-          style={styles.logo}
-        />
-        <Text style={styles.title}>Log in to your account</Text>
-        <Text style={styles.subtitle}>Welcome! Please login below.</Text>
-        <TouchableOpacity
-          style={styles.buttonGoogle}
-          onPress={() => {
-            onPress({ strategy: "oauth_google" });
-          }}
-        >
-          <Image
-            style={styles.googleIcon}
-            source={require("../assets/icons/google.png")}
-          />
-          <Text style={{ ...styles.buttonText, color: "#344054" }}>
-            Continue with Google
-          </Text>
-        </TouchableOpacity>
+    <SafeAreaView className="flex-1 bg-surface">
+      <View className="absolute left-[-40] top-[-10] h-72 w-72 rounded-full bg-mint/80" />
+      <View className="absolute right-[-70] top-32 h-80 w-80 rounded-full bg-sky/75" />
+      <View className="flex-1 px-6 pb-8">
+        <View className="mt-4 rounded-[32px] border border-white/70 bg-white/85 px-6 py-7 shadow-card">
+          <View className="mb-8 flex-row items-center gap-4">
+            <View className="h-16 w-16 items-center justify-center rounded-[22px] bg-ink">
+              <Image
+                source={require("../assets/icons/logo.png")}
+                className="h-9 w-9"
+              />
+            </View>
+            <View className="flex-1">
+              <Text className="font-display text-[28px] text-ink">
+                Capture clear thinking.
+              </Text>
+              <Text className="mt-2 font-montserrat text-[15px] leading-6 text-ink/70">
+                Notes, summaries, and your full workspace in one focused mobile flow.
+              </Text>
+            </View>
+          </View>
 
-        <TouchableOpacity
-          style={styles.buttonApple}
-          onPress={() => {
-            onPress({ strategy: "oauth_apple" });
-          }}
-        >
-          <AntDesign name="apple" size={24} color="black" />
-          <Text
-            style={{ ...styles.buttonText, color: "#344054", marginLeft: 12 }}
-          >
-            Continue with Apple
-          </Text>
-        </TouchableOpacity>
+          <View className="rounded-[28px] bg-ink px-5 py-6">
+            <Text className="font-display text-[32px] leading-9 text-white">
+              Sign in
+            </Text>
+            <Text className="mt-3 font-montserrat text-[15px] leading-6 text-white/72">
+              Continue with your preferred provider and jump straight back into your notes.
+            </Text>
+            <View className="mt-6 gap-3">
+              <TouchableOpacity
+                className="min-h-14 flex-row items-center justify-center rounded-2xl bg-white px-4"
+                onPress={() => {
+                  onPress({ strategy: "oauth_google" });
+                }}
+              >
+                <Image
+                  className="mr-3 h-6 w-6"
+                  source={require("../assets/icons/google.png")}
+                />
+                <Text className="font-medium text-[15px] text-ink">
+                  Continue with Google
+                </Text>
+              </TouchableOpacity>
 
-        <View style={styles.signupContainer}>
-          <Text style={{ fontFamily: "Regular" }}>Don’t have an account? </Text>
-          <Text>Sign up above.</Text>
+              <TouchableOpacity
+                className="min-h-14 flex-row items-center justify-center rounded-2xl border border-white/20 bg-white/10 px-4"
+                onPress={() => {
+                  onPress({ strategy: "oauth_apple" });
+                }}
+              >
+                <AntDesign name="apple" size={20} color="#FFFFFF" />
+                <Text className="ml-3 font-medium text-[15px] text-white">
+                  Continue with Apple
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View className="mt-8 rounded-[28px] border border-line bg-cream px-5 py-5">
+            <Text className="font-display text-[20px] text-ink">
+              Why this feels better
+            </Text>
+            <Text className="mt-3 font-montserrat text-[14px] leading-6 text-ink/70">
+              Fast capture, calmer navigation, and AI summaries that stay close to the original note.
+            </Text>
+            <View className="mt-5 flex-row gap-3">
+              <View className="flex-1 rounded-2xl bg-white px-4 py-4">
+                <Text className="font-display text-[24px] text-teal">01</Text>
+                <Text className="mt-2 font-montserrat text-[13px] leading-5 text-ink/70">
+                  Cleaner note browsing
+                </Text>
+              </View>
+              <View className="flex-1 rounded-2xl bg-white px-4 py-4">
+                <Text className="font-display text-[24px] text-coral">AI</Text>
+                <Text className="mt-2 font-montserrat text-[13px] leading-5 text-ink/70">
+                  Summary support when enabled
+                </Text>
+              </View>
+            </View>
+          </View>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  card: {
-    backgroundColor: "#fff",
-    padding: 10,
-    alignItems: "center",
-    width: "98%",
-  },
-  logo: {
-    width: 74,
-    height: 74,
-    marginTop: 20,
-  },
-  title: {
-    marginTop: 49,
-    fontSize: RFValue(21),
-    fontFamily: "SemiBold",
-  },
-  subtitle: {
-    marginTop: 8,
-    fontSize: RFValue(14),
-    color: "#000",
-    fontFamily: "Regular",
-    marginBottom: 32,
-    textAlign: "center",
-  },
-  input: {
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 16,
-    fontFamily: "Regular",
-    fontSize: RFValue(14),
-  },
-  buttonEmail: {
-    backgroundColor: "#0D87E1",
-    padding: 15,
-    borderRadius: 10,
-    width: "100%",
-    marginBottom: 24,
-    minHeight: 44,
-  },
-  buttonText: {
-    textAlign: "center",
-    color: "#FFF",
-    fontFamily: "SemiBold",
-    fontSize: RFValue(14),
-  },
-  buttonTextWithIcon: {
-    marginLeft: 10,
-  },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: "100%",
-    marginBottom: 24,
-  },
-  divider: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "#000",
-  },
-  dividerText: {
-    marginHorizontal: 10,
-    color: "#000",
-    fontFamily: "Medium",
-  },
-  buttonGoogle: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFF",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    width: "100%",
-    marginBottom: 12,
-    height: 44,
-  },
-  buttonApple: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#FFF",
-    padding: 15,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    width: "100%",
-    marginBottom: 32,
-  },
-  signupContainer: {
-    flexDirection: "row",
-  },
-  signupText: {
-    color: "#4D9DE0",
-    fontFamily: "SemiBold",
-  },
-  googleIcon: {
-    width: 24,
-    height: 24,
-    marginRight: 12,
-  },
-  errorText: {
-    fontSize: RFValue(14),
-    color: "tomato",
-    fontFamily: "Medium",
-    alignSelf: "flex-start",
-    marginBottom: 8,
-    marginLeft: 4,
-  },
-});
 
 export default LoginScreen;

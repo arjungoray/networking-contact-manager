@@ -1,76 +1,77 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @theme {
   --breakpoint-*: initial;
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1440px;
-
-  --color-primary: #0d87e1;
+  --breakpoint-xl: 1280px;
 
   --font-inter: Inter, sans-serif;
   --font-lato: Lato, sans-serif;
   --font-montserrat: Montserrat, sans-serif;
 
-  --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
-  --background-image-gradient-conic: conic-gradient(
-    from 180deg at 50% 50%,
-    var(--tw-gradient-stops)
-  );
+  --color-ink: #112033;
+  --color-surface: #f5efe4;
+  --color-cream: #fff9f2;
+  --color-sand: #eadcc8;
+  --color-line: #d7d0c4;
+  --color-teal: #0f6b62;
+  --color-coral: #df7b5e;
+  --color-sky: #dbeaf8;
+  --color-mint: #d9efe6;
 }
 
 @utility container {
   margin-inline: auto;
+  max-width: 1200px;
+  padding-inline: 1.25rem;
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at top left, rgba(217, 239, 230, 0.95), transparent 28%),
+      radial-gradient(circle at top right, rgba(219, 234, 248, 0.85), transparent 30%),
+      linear-gradient(180deg, #fff9f2 0%, #f5efe4 100%);
+    color: var(--color-ink);
   }
 }
 
-.linear_gradient {
-  background: linear-gradient(
-    267deg,
-    #fff -9.43%,
-    #040218 -9.42%,
-    #fff 4.63%,
-    #d2e4f2 127.55%
-  );
+.app-grid {
+  background-image:
+    linear-gradient(rgba(17, 32, 51, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 32, 51, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-.bg_image {
-  background:
-    linear-gradient(
-      181deg,
-      rgba(255, 255, 255, 0) 57.92%,
-      #fff 97.09%,
-      rgba(255, 255, 255, 0) 127.09%
-    ),
-    url("/images/background.png"),
-    lightgray 0% 0% / 261.2499952316284px 261.2499952316284px repeat;
+.glass-panel {
+  background: rgba(255, 249, 242, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
-.button {
-  border-radius: 8px;
-  background: linear-gradient(
-    267deg,
-    #0983df -9.43%,
-    #040218 -9.42%,
-    #0d87e1 4.63%,
-    #0983df 127.55%
-  );
-  box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+
+.hero-card {
+  box-shadow: 0 24px 80px rgba(17, 32, 51, 0.1);
+}
+
+.section-orb::before {
+  content: "";
+  position: absolute;
+  inset: auto;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 9999px;
+  background: rgba(217, 239, 230, 0.85);
+  filter: blur(18px);
+  z-index: 0;
 }

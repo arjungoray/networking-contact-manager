@@ -1,10 +1,8 @@
+import "../../global.css";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import { Platform, StatusBar, View } from "react-native";
+import { StatusBar, View } from "react-native";
 import ConvexClientProvider from "../../ConvexClientProvider";
-
-const statusBarHeight =
-  Platform.OS === "ios" ? 50 : (StatusBar.currentHeight ?? 0);
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -24,13 +22,7 @@ export default function RootLayout() {
   return (
     <ConvexClientProvider>
       <View style={{ flex: 1 }}>
-        <View style={{ height: statusBarHeight, backgroundColor: "#0D87E1" }}>
-          <StatusBar
-            translucent
-            backgroundColor="#0D87E1"
-            barStyle="light-content"
-          />
-        </View>
+        <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
         <Stack screenOptions={{ headerShown: false }} />
       </View>
     </ConvexClientProvider>

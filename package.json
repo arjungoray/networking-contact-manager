@@ -5,10 +5,13 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
+    "linear:generate:orbit": "node tooling/scripts/generate-orbit-linear-import.mjs",
+    "linear:import:orbit": "node tooling/scripts/import-orbit-linear.mjs",
     "clean": "turbo run clean && rm -rf node_modules",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\" --ignore-path .gitignore"
   },
   "devDependencies": {
+    "@linear/import": "^3.1.4",
     "prettier": "3.8.3",
     "turbo": "2.9.6"
   },
@@ -19,5 +22,8 @@
     "apps/*",
     "packages/*"
   ],
-  "packageManager": "pnpm@10.33.0"
+  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8",
+  "dependencies": {
+    "corepack": "^0.34.7"
+  }
 }
